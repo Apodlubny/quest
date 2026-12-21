@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дарина: шлях до Золотого Купола</title>
+<meta name="claude:search" content="Квест-гра для телефона у вигляді прогулянки університетським кампусом: гравець складає пазл 4×4 з фото, розгадує числовий шифр у бібліотеці, вводить код зі схованки, впізнає предмет на наближеному фото за трьома переглядами повтору на стадіоні і запалює 19 свічок у гроті, з літер яких складає фінальну підказку. Темно-синє оформлення із золотим куполом. Схоже на пошук скарбу або квест-кімнату.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0c2340;--navy2:#13305a;--gold:#c99700;--gold2:#e5c35a;--ink:#f6f1e3;--card:light-dark(#fbf8f0,#101c30);--cink:light-dark(#0c2340,#f1ead6);--muted:light-dark(#5d6b80,#a9b4c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0,var(--navy2),var(--navy) 70%);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{min-height:48px;border:0;border-radius:999px;padding:0 24px;background:var(--gold);color:#0c2340;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--cink);box-shadow:inset 0 0 0 2px currentColor}
+button:focus-visible,input:focus-visible,.tile:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+input{min-height:52px;width:100%;border-radius:14px;border:2px solid var(--muted);background:transparent;color:var(--cink);font-size:20px;padding:0 16px;text-transform:uppercase;letter-spacing:.06em;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:560px;margin:auto;padding:22px 18px 8px;display:flex;align-items:center;gap:14px}
+header svg{flex:none;cursor:pointer}
+header h1{font-size:clamp(26px,7vw,36px);color:var(--gold2)}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+.map{max-width:560px;margin:8px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.map div{border-radius:10px;background:rgba(255,255,255,.07);padding:6px 4px;text-align:center;font-size:11px;line-height:1.2;color:rgba(246,241,227,.6)}
+.map b{display:block;font:700 18px "Cormorant Garamond",serif}
+.map div.on{background:var(--gold);color:#0c2340}
+.map div.now{box-shadow:inset 0 0 0 2px var(--gold2);color:var(--ink)}
+</style>
+<header>
+  <svg id="logo" width="58" height="64" viewBox="0 0 58 64" aria-hidden="true"><path d="M29 2v10" stroke="#e5c35a" stroke-width="3"/><circle cx="29" cy="14" r="3" fill="#e5c35a"/><path d="M8 44c0-16 9-27 21-27s21 11 21 27z" fill="#c99700"/><path d="M14 44c1-12 7-21 15-23" stroke="#e5c35a" stroke-width="2" fill="none"/><rect x="5" y="44" width="48" height="6" fill="#e5c35a"/><rect x="9" y="50" width="40" height="12" fill="#f6f1e3"/><path d="M15 52v8M22 52v8M29 52v8M36 52v8M43 52v8" stroke="#0c2340" stroke-width="2"/></svg>
+  <div><h1>Шлях до Золотого Купола</h1><p>Дарина, 19. П'ять зупинок кампусом Notre Dame, наприкінці на тебе чекає подарунок.</p></div>
+</header>
+<div class="map" id="map" aria-label="Маршрут"></div>
+
+<style>
+main{max-width:560px;margin:auto;padding:18px 18px 40px}
+.card{background:var(--card);color:var(--cink);border-radius:22px;padding:22px 20px 24px;box-shadow:0 18px 40px rgba(0,0,0,.35);border-top:6px solid var(--gold)}
+.card h2{font-size:clamp(30px,8vw,40px);margin-bottom:6px}
+.tag{font-weight:700;color:var(--gold);font-size:14px}
+.card p{margin:10px 0}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:16px 0 6px;aspect-ratio:1;background:var(--navy);padding:3px;border-radius:14px;touch-action:manipulation}
+.tile{aspect-ratio:1;border-radius:6px;background-size:400% 400%;cursor:pointer;border:0;padding:0;min-height:0;transition:transform .15s}
+.tile.sel{transform:scale(.88);box-shadow:0 0 0 3px var(--gold2)}
+.board.done{gap:0;padding:0}.board.done .tile{border-radius:0;cursor:default}
+.code{font:700 clamp(26px,8vw,38px) "Cormorant Garamond",serif;text-align:center;margin:14px 0;color:var(--gold)}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:12px 0;font-size:13px}
+.key span{border:1px solid color-mix(in srgb,var(--muted) 50%,transparent);border-radius:8px;text-align:center;padding:4px 0;line-height:1.2}
+.key b{display:block;font-size:16px}
+.msg{min-height:24px;font-weight:700;margin-top:10px}
+.msg.bad{color:#c0392b}.msg.ok{color:light-dark(#2e6b3a,#7fd08f)}
+.screen{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:12px;margin:16px 0 8px;border:6px solid #1b1b1b;box-shadow:0 0 0 2px var(--gold)}
+.screen img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+.screen span{position:absolute;left:8px;top:8px;background:#c0392b;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px}
+.chal{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.chal i{width:26px;height:16px;border-radius:4px;background:var(--gold)}
+.chal i.used{background:transparent;box-shadow:inset 0 0 0 2px var(--muted)}
+.candles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:16px 0 8px;padding:14px 10px;border-radius:16px;background:linear-gradient(#2a2f38,#3b4250)}
+.cd{min-height:72px;padding:6px 0 4px;border-radius:10px;background:transparent;color:#cfd6e2;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font-size:13px}
+.cd svg .fl{opacity:0;transition:opacity .3s}
+.cd.lit svg .fl{opacity:1}
+.cd.lit{color:var(--gold2)}
+.prize{margin-top:16px;padding:16px;border-radius:16px;background:var(--gold);color:#0c2340;font-weight:700;text-align:center}
+.confirm{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--muted) 40%,transparent)}
+.confirm p{margin:0;font-weight:700}
+footer{text-align:center;font-size:12px;opacity:.75;padding:0 18px 28px}
+footer button{min-height:44px;background:transparent;color:var(--ink);font-weight:600;font-size:13px;text-decoration:underline}
+</style>
+<main id="app" aria-live="polite"></main>
+<footer><span>Фото на цій сторінці тимчасові, справжні додамо перед святом.</span><br><button id="reset" type="button" hidden>Почати спочатку</button></footer>
+
+<script>
+{
+/* ===== НАЛАШТУВАННЯ ===== */
+const CFG={
+  cipherAnswer:'ДЗЕРКАЛО',
+  mirrorCode:['IRISH','АЙРІШ'],          // код на записці біля дзеркала
+  hawkAnswers:['КНИЖ','КНИГ','ПОЛИЦ'],   // початки слів, які зараховуємо
+  hawkSpot:'біля книжкової полиці',      // де лежить записка про свічки
+  zoom:[7,4,2.2,1],
+  notesPhrase:'ЗАЗИРНИ ПІД СВОЄ ЛІЖКО',  // 19 літер, по одній на кожній записці
+  prizeHint:'Подарунок чекає саме там. Біжи!'
+};
+const svgUri=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+const PHOTO=svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#7fb3e0"/><rect y="300" width="400" height="100" fill="#4f8a3c"/><path d="M110 220c0-60 40-100 90-100s90 40 90 100z" fill="#c99700"/><path d="M200 70v40" stroke="#c99700" stroke-width="8"/><circle cx="200" cy="66" r="9" fill="#e5c35a"/><rect x="90" y="220" width="220" height="20" fill="#e5c35a"/><rect x="60" y="240" width="280" height="70" fill="#efe6cf"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${80+i*36}" y="254" width="16" height="40" fill="#0c2340"/>`).join('')}<circle cx="70" cy="80" r="30" fill="#fff6c8"/></svg>`);
+const HAWK=svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#6b4a33"/><rect y="300" width="400" height="22" fill="#4a3021"/>${[['#c0392b',40],['#2e6f8e',34],['#e0b040',46],['#3b7a57',30],['#8e44ad',42],['#d35400',36],['#1f3a5f',44],['#b8a07a',38],['#a93226',40]].reduce((a,[c,w],i)=>{const x=a.x;a.s+=`<rect x="${x}" y="${100+i%3*18}" width="${w}" height="${200-i%3*18}" fill="${c}"/><rect x="${x+6}" y="150" width="${w-12}" height="6" fill="#fff8ef" opacity=".7"/>`;a.x+=w+2;return a},{x:20,s:''}).s}</svg>`);
+const CANDLE=`<svg width="28" height="46" viewBox="0 0 28 46" aria-hidden="true"><path class="fl" d="M14 2c5 7 5 11 0 14c-5-3-5-7 0-14z" fill="#ffcf4d"/><rect x="13" y="15" width="2" height="5" fill="#333"/><rect x="5" y="20" width="18" height="24" rx="3" fill="#b31b1b"/><rect x="5" y="20" width="18" height="6" fill="#e34a4a" opacity=".6"/></svg>`;
+
+const stops=[['1','Лист'],['2','Купол'],['3','Бібліотека'],['4','Стадіон'],['5','Грот']];
+const order=['puzzle','cipher','code','hawk','final'];
+const fresh=()=>({step:'puzzle',tiles:shuffle(),sel:-1,hawk:0,hawkFound:false,found:[],done:false});
+let st,showReset=false,askReset=false,taps=[];
+const $=i=>document.getElementById(i);
+const app=$('app');
+const save=()=>{try{localStorage.setItem('daryna19nd',JSON.stringify(st))}catch(e){}};
+const norm=s=>s.toUpperCase().replace(/[^A-ZА-ЯҐЄІЇЙ]/g,'');
+const go=s=>{st.step=s;st.sel=-1;askReset=false;save();render();scrollTo({top:0,behavior:'smooth'})};
+
+function shuffle(){
+  let t;do{t=[...Array(16).keys()];for(let i=15;i>0;i--){const j=Math.random()*(i+1)|0;[t[i],t[j]]=[t[j],t[i]]}}while(t.filter((v,i)=>v===i).length>2);
+  return t;
+}
+function map(){
+  const idx=order.indexOf(st.step)+1;
+  $('map').innerHTML=stops.map(([n,s],i)=>`<div class="${i<idx||(st.done&&i===4)?'on':i===idx?'now':''}"><b>${n}</b>${s}</div>`).join('');
+}
+const tileStyle=v=>`background-image:url('${PHOTO}');background-position:${(v%4)*100/3}% ${(v/4|0)*100/3}%`;
+
+const views={
+  puzzle(){
+    const done=st.tiles.every((v,i)=>v===i);
+    return `<div class="card"><span class="tag">Зупинка 2 · Золотий Купол</span><h2>Звідки все почалося</h2>
+    <p>Під Куполом зберігають історію університету, а тут збереглася твоя. Торкнись двох шматочків, щоб поміняти їх місцями. Коли фото складеться, відкриється шлях до бібліотеки.</p>
+    <div class="board${done?' done':''}" id="board">${st.tiles.map((v,i)=>`<button class="tile${st.sel===i?' sel':''}" data-i="${i}" style="${tileStyle(v)}" aria-label="Шматочок ${i+1}"${done?' disabled':''}></button>`).join('')}</div>
+    ${done?`<p class="msg ok">Ось вона, майбутня студентка Notre Dame.</p><div class="row"><button id="next">До бібліотеки</button></div>`:`<p class="muted">На своїх місцях: ${st.tiles.filter((v,i)=>v===i).length} з 16</p>`}</div>`;
+  },
+  cipher(){
+    const abc='АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ'.split('');
+    return `<div class="card"><span class="tag">Зупинка 3 · Бібліотека Хесбурга</span><h2>Шифр у читальній залі</h2>
+    <p>Хтось залишив між книжками ряд чисел. Кожне число означає літеру за її номером в українській абетці. Розгадане слово скаже, куди йти далі.</p>
+    <div class="code">6 · 10 · 7 · 21 · 15 · 1 · 16 · 19</div>
+    <details><summary class="muted">Підказка: ключ до шифру</summary><div class="key">${abc.map((l,i)=>`<span><b>${l}</b>${i+1}</span>`).join('')}</div></details>
+    <form id="f" class="row"><input id="ans" autocomplete="off" placeholder="Слово" aria-label="Розгадане слово"><button>Перевірити</button></form>
+    <div class="msg" id="m"></div></div>`;
+  },
+  code(){
+    return `<div class="card"><span class="tag">Зупинка 3 · Бібліотека Хесбурга</span><h2>Правильно, дзеркало!</h2>
+    <p>Подивись у нього: звідти на тебе дивиться справжня ірландка з Індіани. Біля дзеркала сховано записку з паролем. Знайди її і введи пароль, щоб пройти на стадіон.</p>
+    <form id="f" class="row"><input id="ans" autocomplete="off" placeholder="Пароль" aria-label="Пароль із записки"><button>Далі</button></form>
+    <div class="msg" id="m"></div></div>`;
+  },
+  hawk(){
+    const z=CFG.zoom[st.hawk],left=CFG.zoom.length-1-st.hawk;
+    return `<div class="card"><span class="tag">Зупинка 4 · Стадіон Notre Dame</span><h2>Переглянемо повтор</h2>
+    <p>Суддям знадобився повтор, але камера показує лише крупний план. Це якась річ у тебе вдома. У тебе три перегляди: кожен трохи віддаляє картинку.</p>
+    <div class="screen"><span>ПОВТОР</span><img src="${HAWK}" alt="Наближене фото предмета" style="transform:scale(${z})"></div>
+    <div class="chal" aria-label="Залишилось переглядів: ${left}">${[0,1,2].map(i=>`<i class="${i<st.hawk?'used':''}"></i>`).join('')}</div>
+    ${st.hawkFound?`<p class="msg ok">Рішення підтверджено! Записка з останньою зупинкою чекає ${CFG.hawkSpot}.</p><div class="row"><button id="next">Я знайшла записку</button></div>`:
+    `<form id="f" class="row"><input id="ans" autocomplete="off" placeholder="Це…" aria-label="Назва предмета"><button>Відповісти</button></form>
+    <div class="row"><button class="ghost" id="chal" type="button"${left?'':' disabled'}>${left?`Переглянути повтор (${left})`:'Переглядів більше немає'}</button></div>`}
+    <div class="msg" id="m"></div></div>`;
+  },
+  final(){
+    const f=st.found,n=f.length;
+    return `<div class="card"><span class="tag">Зупинка 5 · Грот</span><h2>19 свічок</h2>
+    <p>У Гроті студенти Notre Dame запалюють свічки за тих, кого люблять. Сьогодні свічки горять для тебе. Удома сховано 19 записок, по одній за кожен твій рік. У кожній записці одна причина, за що ми тебе любимо, і одна велика літера.</p>
+    <p>Знайшла записку? Торкнись свічки з її номером. Коли зберешся всі, розклади їх від 1 до 19: літери складуться в підказку, де лежить подарунок.</p>
+    <div class="candles" id="candles">${[...Array(19)].map((_,i)=>`<button type="button" class="cd${f.includes(i+1)?' lit':''}" data-n="${i+1}" aria-pressed="${f.includes(i+1)}" aria-label="Свічка ${i+1}">${CANDLE}${i+1}</button>`).join('')}</div>
+    <p class="muted">Запалено ${n} з 19${n<19?". Шукай золоті записки в кишенях, у взутті, на полицях і між речами.":''}</p>
+    ${st.done?`<h2>Play like a champion today</h2><div class="prize">${CFG.prizeHint}</div><p class="muted">З днем народження, Дарино! Go Irish!</p>`:
+    n===19?`<p><b>Усі 19 свічок горять.</b> Що кажуть літери?</p><form id="f" class="row"><input id="ans" autocomplete="off" placeholder="Підказка" aria-label="Фраза з літер"><button>Відкрити</button></form><div class="msg" id="m"></div>`:''}</div>`;
+  }
+};
+
+function render(){
+  map();
+  app.innerHTML=views[st.step]();
+  if(askReset)app.firstElementChild.insertAdjacentHTML('beforeend',`<div class="confirm"><p>Почати квест спочатку? Увесь прогрес зітреться.</p><div class="row"><button id="rYes" type="button">Так, спочатку</button><button class="ghost" id="rNo" type="button">Скасувати</button></div></div>`);
+  $('reset').hidden=!showReset;
+  const f=$('f'),m=$('m'),n=$('next');
+  if(n)n.onclick=()=>go(order[order.indexOf(st.step)+1]);
+  if(askReset){$('rYes').onclick=doReset;$('rNo').onclick=()=>{askReset=false;render()}}
+  const cs=$('candles');
+  if(cs)cs.onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const k=+b.dataset.n;st.found=st.found.includes(k)?st.found.filter(x=>x!==k):[...st.found,k];save();render()};
+  if(st.step==='puzzle')$('board').onclick=e=>{
+    const b=e.target.closest('.tile');if(!b||b.disabled)return;
+    const i=+b.dataset.i;
+    if(st.sel<0)st.sel=i;else{[st.tiles[st.sel],st.tiles[i]]=[st.tiles[i],st.tiles[st.sel]];st.sel=-1}
+    save();render();
+  };
+  if(f)f.onsubmit=e=>{
+    e.preventDefault();
+    const a=norm($('ans').value);if(!a)return;
+    const bad=t=>{m.className='msg bad';m.textContent=t};
+    if(st.step==='cipher')a===CFG.cipherAnswer?go('code'):bad('Не те слово. Перевір ще раз кожну літеру.');
+    if(st.step==='code')CFG.mirrorCode.includes(a)?go('hawk'):bad('Пароль не той. Записка точно біля дзеркала.');
+    if(st.step==='hawk'){
+      if(CFG.hawkAnswers.some(h=>a.startsWith(h))){st.hawkFound=true;st.hawk=CFG.zoom.length-1;save();render()}
+      else bad(st.hawk<3?'Рішення не підтверджено. Спробуй ще або переглянь повтор.':'Не те. Подивись уважніше на повне фото.');
+    }
+    if(st.step==='final')a===norm(CFG.notesPhrase)?(st.done=true,save(),render()):bad('Ще не те. Перевір, чи записки лежать точно від 1 до 19.');
+  };
+  const c=$('chal');
+  if(c)c.onclick=()=>{if(st.hawk<CFG.zoom.length-1){st.hawk++;save();render()}};
+}
+function doReset(){st=fresh();showReset=false;askReset=false;save();render();scrollTo({top:0,behavior:'smooth'})}
+$('logo').addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=5){taps=[];showReset=!showReset;askReset=false;render()}});
+$('reset').onclick=()=>{askReset=true;render();$('rNo')?.focus()};
+
+const start=d=>{
+  st=fresh();
+  const load=s=>s&&s.step&&order.includes(s.step)&&Array.isArray(s.tiles)?Object.assign(fresh(),s):null;
+  let s=load(d);
+  if(!s)try{s=load(JSON.parse(localStorage.getItem('daryna19nd')))}catch(e){}
+  if(s)st=s;
+  window.claude?.hot?.snapshot?.(()=>st);
+  render();
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
