@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Дарина: шлях до Золотого Купола</title>
-<meta name="claude:search" content="Квест-гра для телефона у вигляді прогулянки університетським кампусом: гравець складає пазл 4×4 з фото, розгадує числовий шифр у бібліотеці, вводить код зі схованки, впізнає предмет на наближеному фото за трьома переглядами повтору на стадіоні і запалює 19 свічок у гроті, з літер яких складає фінальну підказку. Темно-синє оформлення із золотим куполом. Схоже на пошук скарбу або квест-кімнату.">
+<meta name="claude:search" content="Квест-гра для телефона у вигляді прогулянки університетським кампусом: гравець складає пазл 4×4 з фото, розгадує числовий шифр у бібліотеці, вводить код зі схованки, впізнає предмет на наближеному фото за трьома переглядами повтору на стадіоні і запалює 19 свічок у гроті, з літер яких складає фінальну підказку. На кожній зупинці з'являються сімейні фото, а наприкінці відкривається фотоальбом. Темно-синє оформлення із золотим куполом. Схоже на пошук скарбу або квест-кімнату.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -68,6 +68,15 @@ main{max-width:560px;margin:auto;padding:18px 18px 40px}
 .cd svg .fl{opacity:0;transition:opacity .3s}
 .cd.lit svg .fl{opacity:1}
 .cd.lit{color:var(--gold2)}
+.mem{margin:18px auto 4px;max-width:300px;background:#fff;padding:10px 10px 12px;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.25);transform:rotate(-2deg);color:#0c2340}
+.mem img{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:2px}
+.mem figcaption{font:600 18px "Cormorant Garamond",serif;text-align:center;margin-top:8px}
+.album{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 16px;margin:12px -4px 0}
+.album figure{flex:0 0 82%;scroll-snap-align:center;margin:0;background:#fff;padding:10px 10px 12px;border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.2);color:#0c2340}
+.album img{display:block;width:100%;height:300px;object-fit:cover;border-radius:2px}
+.album figcaption{font:600 18px "Cormorant Garamond",serif;text-align:center;margin-top:8px}
+.album figcaption b{display:block;font:700 12px Manrope,sans-serif;color:#c99700}
+.anav{display:flex;justify-content:center;gap:10px}
 .prize{margin-top:16px;padding:16px;border-radius:16px;background:var(--gold);color:#0c2340;font-weight:700;text-align:center}
 .confirm{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--muted) 40%,transparent)}
 .confirm p{margin:0;font-weight:700}
@@ -75,7 +84,7 @@ footer{text-align:center;font-size:12px;opacity:.75;padding:0 18px 28px}
 footer button{min-height:44px;background:transparent;color:var(--ink);font-weight:600;font-size:13px;text-decoration:underline}
 </style>
 <main id="app" aria-live="polite"></main>
-<footer><span>Фото на цій сторінці тимчасові, справжні додамо перед святом.</span><br><button id="reset" type="button" hidden>Почати спочатку</button></footer>
+<footer><button id="reset" type="button" hidden>Почати спочатку</button></footer>
 
 <script>
 {
@@ -89,11 +98,28 @@ const CFG={
   notesPhrase:'ЗАЗИРНИ ПІД СВОЄ ЛІЖКО',  // 19 літер, по одній на кожній записці
   prizeHint:'Подарунок чекає саме там. Біжи!'
 };
-const svgUri=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
-const PHOTO=svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#7fb3e0"/><rect y="300" width="400" height="100" fill="#4f8a3c"/><path d="M110 220c0-60 40-100 90-100s90 40 90 100z" fill="#c99700"/><path d="M200 70v40" stroke="#c99700" stroke-width="8"/><circle cx="200" cy="66" r="9" fill="#e5c35a"/><rect x="90" y="220" width="220" height="20" fill="#e5c35a"/><rect x="60" y="240" width="280" height="70" fill="#efe6cf"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${80+i*36}" y="254" width="16" height="40" fill="#0c2340"/>`).join('')}<circle cx="70" cy="80" r="30" fill="#fff6c8"/></svg>`);
-const HAWK=svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#6b4a33"/><rect y="300" width="400" height="22" fill="#4a3021"/>${[['#c0392b',40],['#2e6f8e',34],['#e0b040',46],['#3b7a57',30],['#8e44ad',42],['#d35400',36],['#1f3a5f',44],['#b8a07a',38],['#a93226',40]].reduce((a,[c,w],i)=>{const x=a.x;a.s+=`<rect x="${x}" y="${100+i%3*18}" width="${w}" height="${200-i%3*18}" fill="${c}"/><rect x="${x+6}" y="150" width="${w-12}" height="6" fill="#fff8ef" opacity=".7"/>`;a.x+=w+2;return a},{x:20,s:''}).s}</svg>`);
+const PHOTO='img/puzzle.jpg';
+const HAWK='img/books.jpg';
 const CANDLE=`<svg width="28" height="46" viewBox="0 0 28 46" aria-hidden="true"><path class="fl" d="M14 2c5 7 5 11 0 14c-5-3-5-7 0-14z" fill="#ffcf4d"/><rect x="13" y="15" width="2" height="5" fill="#333"/><rect x="5" y="20" width="18" height="24" rx="3" fill="#b31b1b"/><rect x="5" y="20" width="18" height="6" fill="#e34a4a" opacity=".6"/></svg>`;
 
+const ALBUM=[
+  ['m01','Перші місяці. Уже тоді такий уважний погляд.'],
+  ['m02','Перша усмішка на камеру (і кулачок у роті).'],
+  ['m03','Весняна прогулянка.'],
+  ['m04','Вище за всіх, як завжди.'],
+  ['m05','Літо, пам\'ятаєш?'],
+  ['m06','На сцені: руки в боки, усмішка готова.'],
+  ['m07','Бігти попереду всіх.'],
+  ['m08','Прогулянка, де все цікаво.'],
+  ['m09','День аквагриму. Хто кого перевершив?'],
+  ['m10','Серед книжок і котів.'],
+  ['m11','Дві зірки в окулярах.'],
+  ['m12','Сходинка за сходинкою.'],
+  ['m13','Золота осінь.'],
+  ['m14','Вечір при свічках.'],
+  ['m15','А тепер студентка Notre Dame.']
+];
+const mem=(id,cap)=>`<figure class="mem"><img src="img/${id}.jpg" alt="${cap}"><figcaption>${cap}</figcaption></figure>`;
 const stops=[['1','Лист'],['2','Купол'],['3','Бібліотека'],['4','Стадіон'],['5','Грот']];
 const order=['puzzle','cipher','code','hawk','final'];
 const fresh=()=>({step:'puzzle',tiles:shuffle(),sel:-1,hawk:0,hawkFound:false,found:[],done:false});
@@ -120,12 +146,13 @@ const views={
     return `<div class="card"><span class="tag">Зупинка 2 · Золотий Купол</span><h2>Звідки все почалося</h2>
     <p>Під Куполом зберігають історію університету, а тут збереглася твоя. Торкнись двох шматочків, щоб поміняти їх місцями. Коли фото складеться, відкриється шлях до бібліотеки.</p>
     <div class="board${done?' done':''}" id="board">${st.tiles.map((v,i)=>`<button class="tile${st.sel===i?' sel':''}" data-i="${i}" style="${tileStyle(v)}" aria-label="Шматочок ${i+1}"${done?' disabled':''}></button>`).join('')}</div>
-    ${done?`<p class="msg ok">Ось вона, майбутня студентка Notre Dame.</p><div class="row"><button id="next">До бібліотеки</button></div>`:`<p class="muted">На своїх місцях: ${st.tiles.filter((v,i)=>v===i).length} з 16</p>`}</div>`;
+    ${done?`<p class="msg ok">Ось вона: та сама дівчинка на сцені, яка тепер вчиться в Notre Dame.</p><div class="row"><button id="next">До бібліотеки</button></div>`:`<p class="muted">На своїх місцях: ${st.tiles.filter((v,i)=>v===i).length} з 16</p>`}</div>`;
   },
   cipher(){
     const abc='АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ'.split('');
     return `<div class="card"><span class="tag">Зупинка 3 · Бібліотека Хесбурга</span><h2>Шифр у читальній залі</h2>
     <p>Хтось залишив між книжками ряд чисел. Кожне число означає літеру за її номером в українській абетці. Розгадане слово скаже, куди йти далі.</p>
+    ${mem('m10','Серед книжок і котів.')}
     <div class="code">6 · 10 · 7 · 21 · 15 · 1 · 16 · 19</div>
     <details><summary class="muted">Підказка: ключ до шифру</summary><div class="key">${abc.map((l,i)=>`<span><b>${l}</b>${i+1}</span>`).join('')}</div></details>
     <form id="f" class="row"><input id="ans" autocomplete="off" placeholder="Слово" aria-label="Розгадане слово"><button>Перевірити</button></form>
@@ -134,16 +161,17 @@ const views={
   code(){
     return `<div class="card"><span class="tag">Зупинка 3 · Бібліотека Хесбурга</span><h2>Правильно, дзеркало!</h2>
     <p>Подивись у нього: звідти на тебе дивиться справжня ірландка з Індіани. Біля дзеркала сховано записку з паролем. Знайди її і введи пароль, щоб пройти на стадіон.</p>
+    ${mem('m11','Дві зірки в окулярах.')}
     <form id="f" class="row"><input id="ans" autocomplete="off" placeholder="Пароль" aria-label="Пароль із записки"><button>Далі</button></form>
     <div class="msg" id="m"></div></div>`;
   },
   hawk(){
     const z=CFG.zoom[st.hawk],left=CFG.zoom.length-1-st.hawk;
     return `<div class="card"><span class="tag">Зупинка 4 · Стадіон Notre Dame</span><h2>Переглянемо повтор</h2>
-    <p>Суддям знадобився повтор, але камера показує лише крупний план. Це якась річ у тебе вдома. У тебе три перегляди: кожен трохи віддаляє картинку.</p>
+    <p>Суддям знадобився повтор, але камера показує лише крупний план. Це макрознімок речей у тебе вдома. У тебе три перегляди: кожен трохи віддаляє картинку.</p>
     <div class="screen"><span>ПОВТОР</span><img src="${HAWK}" alt="Наближене фото предмета" style="transform:scale(${z})"></div>
     <div class="chal" aria-label="Залишилось переглядів: ${left}">${[0,1,2].map(i=>`<i class="${i<st.hawk?'used':''}"></i>`).join('')}</div>
-    ${st.hawkFound?`<p class="msg ok">Рішення підтверджено! Записка з останньою зупинкою чекає ${CFG.hawkSpot}.</p><div class="row"><button id="next">Я знайшла записку</button></div>`:
+    ${st.hawkFound?`<p class="msg ok">Рішення підтверджено! Записка з останньою зупинкою чекає ${CFG.hawkSpot}.</p>${mem('m07','Ти завжди бігла попереду.')}<div class="row"><button id="next">Я знайшла записку</button></div>`:
     `<form id="f" class="row"><input id="ans" autocomplete="off" placeholder="Це…" aria-label="Назва предмета"><button>Відповісти</button></form>
     <div class="row"><button class="ghost" id="chal" type="button"${left?'':' disabled'}>${left?`Переглянути повтор (${left})`:'Переглядів більше немає'}</button></div>`}
     <div class="msg" id="m"></div></div>`;
@@ -152,10 +180,14 @@ const views={
     const f=st.found,n=f.length;
     return `<div class="card"><span class="tag">Зупинка 5 · Грот</span><h2>19 свічок</h2>
     <p>У Гроті студенти Notre Dame запалюють свічки за тих, кого люблять. Сьогодні свічки горять для тебе. Удома сховано 19 записок, по одній за кожен твій рік. У кожній записці одна причина, за що ми тебе любимо, і одна велика літера.</p>
+    ${mem('m14','Вечір при свічках.')}
     <p>Знайшла записку? Торкнись свічки з її номером. Коли зберешся всі, розклади їх від 1 до 19: літери складуться в підказку, де лежить подарунок.</p>
     <div class="candles" id="candles">${[...Array(19)].map((_,i)=>`<button type="button" class="cd${f.includes(i+1)?' lit':''}" data-n="${i+1}" aria-pressed="${f.includes(i+1)}" aria-label="Свічка ${i+1}">${CANDLE}${i+1}</button>`).join('')}</div>
     <p class="muted">Запалено ${n} з 19${n<19?". Шукай золоті записки в кишенях, у взутті, на полицях і між речами.":''}</p>
-    ${st.done?`<h2>Play like a champion today</h2><div class="prize">${CFG.prizeHint}</div><p class="muted">З днем народження, Дарино! Go Irish!</p>`:
+    ${st.done?`<h2>Play like a champion today</h2><div class="prize">${CFG.prizeHint}</div><p class="muted">З днем народження, Дарино! Go Irish!</p>
+    <h2 style="margin-top:22px">19 років до Золотого Купола</h2>
+    <div class="album" id="album" tabindex="0" aria-label="Фотоальбом">${ALBUM.map(([id,c],i)=>`<figure><img src="img/${id}.jpg" alt="${c}" loading="lazy"><figcaption><b>${i+1} з ${ALBUM.length}</b>${c}</figcaption></figure>`).join('')}</div>
+    <div class="anav"><button class="ghost" type="button" id="aPrev" aria-label="Попереднє фото">‹</button><button class="ghost" type="button" id="aNext" aria-label="Наступне фото">›</button></div>`:
     n===19?`<p><b>Усі 19 свічок горять.</b> Що кажуть літери?</p><form id="f" class="row"><input id="ans" autocomplete="off" placeholder="Підказка" aria-label="Фраза з літер"><button>Відкрити</button></form><div class="msg" id="m"></div>`:''}</div>`;
   }
 };
@@ -188,6 +220,8 @@ function render(){
     }
     if(st.step==='final')a===norm(CFG.notesPhrase)?(st.done=true,save(),render()):bad('Ще не те. Перевір, чи записки лежать точно від 1 до 19.');
   };
+  const al=$('album');
+  if(al){const step=d=>al.scrollBy({left:d*al.clientWidth*.85,behavior:'smooth'});$('aPrev').onclick=()=>step(-1);$('aNext').onclick=()=>step(1);al.onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}}
   const c=$('chal');
   if(c)c.onclick=()=>{if(st.hawk<CFG.zoom.length-1){st.hawk++;save();render()}};
 }
