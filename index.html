@@ -242,7 +242,7 @@ function render(){
   if(c)c.onclick=()=>{if(st.hawk<CFG.zoom.length-1){st.hawk++;save();render()}};
 }
 function doReset(){st=fresh();showReset=false;askReset=false;save();render();scrollTo({top:0,behavior:'smooth'})}
-$('logo').addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=5){taps=[];showReset=!showReset;askReset=false;render()}});
+$('logo').addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=5){taps=[];askReset=true;render();document.querySelector('.confirm')?.scrollIntoView({behavior:'smooth',block:'center'});$('rNo')?.focus()}});
 $('reset').onclick=()=>{askReset=true;render();$('rNo')?.focus()};
 
 const start=d=>{
